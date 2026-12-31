@@ -1,26 +1,417 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --night: #1c1424;
+  --plum: #3a2747;
+  --velvet: #6b1f3c;
+  --mist: #e6e1ec;
+  --lamp: #f6c793;
+  --pad: clamp(1.25rem, 4vw, 4rem);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-text);
+  --font-serif: var(--font-display);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  background: var(--night);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--night);
+  color: var(--mist);
+  font-family: var(--font-text), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--lamp);
+  outline-offset: 3px;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.85rem 1.5rem;
+  border-radius: 3px;
+  background: var(--lamp);
+  color: var(--night);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.button:hover {
+  background: #ffdcb4;
+}
+.button.small {
+  padding: 0.55rem 1rem;
+  font-size: 0.9375rem;
+}
+
+/* Header */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem var(--pad);
+}
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -2rem;
+  z-index: -1;
+  background: linear-gradient(rgb(28 20 36 / 0.85), transparent);
+  pointer-events: none;
+}
+[data-past-tour] .site-header {
+  background: var(--night);
+}
+[data-past-tour] .site-header::before {
+  display: none;
+}
+[id] {
+  scroll-margin-top: 3.5rem;
+}
+.site-header nav {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+.site-header nav a:not(.button):hover,
+.site-footer a:hover {
+  color: var(--lamp);
+}
+.wordmark {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+}
+.wordmark span {
+  opacity: 0.65;
+}
+
+/* Tour */
+.tour {
+  height: 750vh;
+}
+.tour-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+.tour-stage,
+.tour-layer,
+.tour-inner,
+.tour-shade,
+.curtain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tour-layer {
+  overflow: hidden;
+}
+.tour-inner {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.tour-inner video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.curtain {
+  background: #3b1024;
+  pointer-events: none;
+}
+.tour-shade {
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(28 20 36 / 0.82), rgb(28 20 36 / 0.55) 32%, transparent 62%),
+    linear-gradient(transparent 70%, rgb(28 20 36 / 0.6));
+}
+.tour-captions {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: 9.5rem;
+  display: grid;
+  align-items: end;
+  pointer-events: none;
+}
+.tour-caption {
+  grid-area: 1 / 1;
+  max-width: 40rem;
+}
+.tour-caption :is(h1, h2) {
+  font-size: clamp(2.75rem, 5.4vw, 5.5rem);
+  color: #fff;
+  font-weight: 400;
+}
+.tour-caption p {
+  margin-top: 1.1rem;
+  max-width: 27rem;
+  font-size: 1.1875rem;
+}
+.tour-caption .button {
+  margin-top: 1.5rem;
+  pointer-events: auto;
+}
+
+.rooms {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: 1.75rem;
+  display: flex;
+  gap: 1.75rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px;
+  margin: -4px;
+}
+.rooms button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex: none;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity 0.3s;
+}
+.rooms button:hover,
+.rooms button[aria-current] {
+  opacity: 1;
+}
+.rooms img {
+  width: 64px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 3px;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 0.3s;
+}
+.rooms button[aria-current] img {
+  outline-color: var(--lamp);
+}
+
+/* Statement */
+.statement {
+  padding: clamp(8rem, 22vh, 14rem) var(--pad);
+}
+.statement p {
+  max-width: min(58rem, 100%);
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(2rem, 4.6vw, 4.25rem);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+}
+
+/* Homes */
+.homes {
+  padding: clamp(5rem, 12vh, 9rem) var(--pad);
+  background: var(--mist);
+  color: var(--night);
+}
+.homes h2,
+.approach h2,
+.visit h2 {
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+}
+.home-grid {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: clamp(3rem, 8vh, 6rem) clamp(1.5rem, 4vw, 4rem);
+  margin-top: clamp(2.5rem, 7vh, 5rem);
+  align-items: end;
+}
+.home-photo {
+  position: relative;
+  overflow: hidden;
+  height: clamp(18rem, 58vh, 36rem);
+  margin-bottom: 1.25rem;
+  border-radius: 3px;
+}
+.home-photo img {
+  object-fit: cover;
+  scale: 1.14;
+}
+.homes article:nth-child(even) .home-photo {
+  height: clamp(16rem, 46vh, 28rem);
+}
+.homes h3 {
+  font-size: 2rem;
+  margin-bottom: 0.4rem;
+}
+.homes .facts {
+  color: var(--velvet);
+  font-weight: 500;
+}
+
+/* Approach */
+.approach {
+  padding: clamp(6rem, 16vh, 11rem) var(--pad);
+}
+.approach ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  margin-top: clamp(2.5rem, 7vh, 5rem);
+}
+.approach h3 {
+  font-size: 1.75rem;
+  color: var(--lamp);
+  margin-bottom: 0.75rem;
+}
+.approach p {
+  max-width: 34ch;
+}
+
+/* Visit */
+.visit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2.5rem, 6vw, 7rem);
+  padding: clamp(5rem, 14vh, 9rem) var(--pad);
+  background: var(--velvet);
+}
+.visit h2 + p {
+  margin-top: 1.5rem;
+  max-width: 34ch;
+}
+.visit-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-content: start;
+}
+.visit-form .wide {
+  grid-column: 1 / -1;
+}
+.visit-form label {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.9375rem;
+}
+.visit-form :is(input, select, textarea) {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid rgb(230 225 236 / 0.5);
+  border-radius: 3px;
+  background: rgb(28 20 36 / 0.35);
+  color: var(--mist);
+  font-size: 1.0625rem;
+  color-scheme: dark;
+}
+.visit-form option {
+  background: var(--night);
+}
+.form-note {
+  font-size: 0.9375rem;
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1rem 2.5rem;
+  padding: 3rem var(--pad);
+}
+.site-footer .wordmark {
+  margin-right: auto;
+}
+
+/* Scroll-linked motion, where the browser supports it. Content is visible without it. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .statement p span {
+      animation: light-up linear both;
+      animation-timeline: view();
+      animation-range: cover 18% cover 48%;
+    }
+    .home-photo {
+      view-timeline: --photo;
+    }
+    .home-photo img {
+      animation: drift linear both;
+      animation-timeline: --photo;
+    }
+    .approach li {
+      animation: rise ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+@keyframes light-up {
+  from {
+    opacity: 0.18;
+  }
+}
+@keyframes drift {
+  from {
+    translate: 0 -6%;
+  }
+  to {
+    translate: 0 6%;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 3rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .site-header nav a:not(.button) {
+    display: none;
+  }
+  .tour-captions {
+    bottom: 7.5rem;
+  }
+  .tour-shade {
+    background: linear-gradient(transparent 35%, rgb(28 20 36 / 0.85) 72%);
+  }
+  .rooms {
+    gap: 1.1rem;
+  }
+  .rooms img {
+    width: 48px;
+    height: 34px;
+  }
+  .home-grid,
+  .approach ol,
+  .visit,
+  .visit-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
